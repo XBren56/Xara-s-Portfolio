@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2b">
+  <meta name="description" content="Prototype Lab turns clearly scoped problems into documented, testable first versions.">
+  <title>Prototype Lab — From problem to first prototype</title>
+  <style>
+    :root {
+      --ink: #132638;
+      --muted: #536678;
+      --paper: #f6f8f5;
+      --white: #ffffff;
+      --navy: #101d2b;
+      --navy-2: #182b3c;
+      --teal: #8ce2d0;
+      --teal-dark: #167c70;
+      --orange: #f1a45e;
+      --line: #dbe4e2;
+      --shadow: 0 20px 60px rgba(16,29,43,.10);
+      --radius: 22px;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 5; background: rgba(16,29,43,.96); color: white; border-bottom: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); }
+    .nav { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: white; text-decoration: none; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--teal); color: var(--navy); font-size: 20px; }
+    .brand-name { font-size: 17px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: #dce8ec; text-decoration: none; font-size: 14px; font-weight: 650; }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-cta { padding: 10px 15px; border: 1px solid rgba(140,226,208,.5); border-radius: 999px; }
+    .menu-btn { display: none; background: transparent; border: 1px solid #496071; color: white; border-radius: 10px; padding: 8px 11px; font: inherit; }
+    .hero { overflow: hidden; position: relative; padding: 92px 0 82px; background: var(--navy); color: white; }
+    .hero:before { content: ""; position: absolute; width: 570px; height: 570px; border: 1px solid rgba(140,226,208,.17); border-radius: 50%; right: -90px; top: -260px; box-shadow: 0 0 0 55px rgba(140,226,208,.025), 0 0 0 110px rgba(140,226,208,.02); }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 50px; align-items: center; position: relative; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow:before { content: ""; width: 22px; height: 2px; background: currentColor; }
+    h1 { max-width: 720px; margin: 20px 0; font-size: clamp(46px, 7vw, 76px); line-height: .99; letter-spacing: -.065em; }
+    h1 em { color: var(--teal); font-style: normal; }
+    .hero p { max-width: 640px; color: #cad6df; font-size: 18px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 18px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 800; transition: transform .2s, background .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--teal); color: var(--navy); }
+    .btn-secondary { color: white; border: 1px solid #526678; }
+    .hero-note { margin-top: 20px; color: #9fb0bc; font-size: 12px; }
+    .blueprint { position: relative; min-height: 340px; padding: 28px; border: 1px solid rgba(140,226,208,.32); border-radius: 28px; background: linear-gradient(145deg, rgba(140,226,208,.10), rgba(255,255,255,.025)); box-shadow: inset 0 0 45px rgba(140,226,208,.045); }
+    .bp-label { color: var(--teal); font-size: 11px; letter-spacing: .16em; font-weight: 800; text-transform: uppercase; }
+    .bp-board { position: absolute; inset: 80px 34px 35px; border: 1px dashed rgba(140,226,208,.42); border-radius: 18px; }
+    .bp-board:before,.bp-board:after { content: ""; position: absolute; background: rgba(140,226,208,.5); }
+    .bp-board:before { width: 1px; height: 100%; left: 50%; top: 0; }
+    .bp-board:after { height: 1px; width: 100%; top: 50%; left: 0; }
+    .bp-core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 23px; background: var(--teal); color: var(--navy); font-size: 35px; box-shadow: 0 0 0 12px rgba(140,226,208,.13); }
+    .bp-chip { position: absolute; padding: 7px 10px; border-radius: 8px; background: #20374a; color: #d7e5e8; font-size: 11px; }
+    .bp-chip.one { top: 15%; left: 12%; }.bp-chip.two { top: 15%; right: 9%; }.bp-chip.three { bottom: 15%; left: 8%; }.bp-chip.four { bottom: 15%; right: 9%; }
+    .section { padding: 92px 0; }
+    .section-head { max-width: 650px; margin-bottom: 38px; }
+    .kicker { color: var(--teal-dark); font-size: 12px; letter-spacing: .14em; font-weight: 850; text-transform: uppercase; }
+    h2 { margin: 10px 0 14px; font-size: clamp(32px, 4.5vw, 48px); line-height: 1.08; letter-spacing: -.05em; }
+    .section-head p,.muted { color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .card { padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: 0 5px 20px rgba(16,29,43,.035); }
+    .card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: #e6f7f3; color: var(--teal-dark); font-size: 20px; font-weight: 900; }
+    .card h3 { margin: 18px 0 8px; font-size: 20px; letter-spacing: -.025em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; margin-top: 17px; padding: 5px 9px; border-radius: 999px; background: #f4f2ed; color: #6e665a; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .process { background: #eaf1ee; }
+    .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; counter-reset: step; }
+    .step { min-height: 190px; padding: 22px; border-radius: 18px; background: white; counter-increment: step; }
+    .step:before { content: "0" counter(step); color: var(--teal-dark); font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+    .step h3 { margin: 18px 0 7px; font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; }
+    .showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; align-items: center; }
+    .demo-visual { min-height: 345px; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 28px; background: #dfeae5; }
+    .demo-visual:before { content: ""; width: 220px; height: 160px; border: 2px solid #527267; border-radius: 14px; box-shadow: 12px 14px 0 #c4d4ce; transform: rotate(-7deg); }
+    .demo-visual:after { content: "MOCKUP / CONCEPT"; position: absolute; padding: 8px 12px; border-radius: 999px; background: var(--navy); color: var(--teal); font-size: 10px; font-weight: 900; letter-spacing: .13em; }
+    .demo-label { position: absolute; left: 22px; top: 20px; color: #526c62; font-size: 11px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .checklist { list-style: none; padding: 0; margin: 24px 0 0; }
+    .checklist li { display: flex; gap: 11px; margin: 11px 0; color: var(--muted); font-size: 14px; }
+    .checklist li:before { content: "✓"; flex: 0 0 21px; width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #e1f5ef; color: var(--teal-dark); font-weight: 900; font-size: 12px; }
+    .boundary { padding: 65px 0; background: var(--navy-2); color: white; }
+    .boundary-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 45px; align-items: start; }
+    .boundary h2 { font-size: 36px; }
+    .boundary p { color: #c4d1db; }
+    .boundary-list { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .boundary-item { padding: 15px; border: 1px solid #3c5161; border-radius: 13px; color: #d9e1e6; font-size: 13px; }
+    .boundary-item strong { display: block; margin-bottom: 3px; color: var(--orange); }
+    .contact { padding: 86px 0; }
+    .contact-box { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 40px; border-radius: 28px; background: var(--teal); }
+    .contact-box h2 { margin-top: 0; color: var(--navy); }
+    .contact-box p { max-width: 610px; margin-bottom: 0; color: #28574f; }
+    .btn-dark { background: var(--navy); color: white; white-space: nowrap; }
+    .contact-note { margin-top: 16px; color: #3c675e; font-size: 12px; }
+    footer { padding: 24px 0 35px; background: var(--navy); color: #aebdc6; font-size: 12px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; }
+    .disclaimer { max-width: 760px; }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .5s; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (max-width: 800px) {
+      .hero-grid,.showcase,.boundary-grid { grid-template-columns: 1fr; }
+      .hero { padding: 70px 0 62px; }
+      .blueprint { min-height: 290px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .contact-box { grid-template-columns: 1fr; padding: 30px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: min(var(--max), calc(100% - 28px)); }
+      .nav { min-height: 64px; }
+      .menu-btn { display: inline-block; }
+      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; padding: 17px 20px 20px; background: var(--navy); flex-direction: column; align-items: stretch; gap: 14px; border-top: 1px solid #2d4152; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 5px 0; }
+      .nav-cta { text-align: center; }
+      .hero { padding-top: 54px; }
+      .hero p { font-size: 16px; }
+      .cards,.steps,.boundary-list { grid-template-columns: 1fr; }
+      .section { padding: 68px 0; }
+      .footer-row { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Prototype Lab home"><span class="brand-mark" aria-hidden="true">⌘</span><span class="brand-name">PROTOTYPE LAB</span></a>
+      <button class="menu-btn" id="menuButton" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#services">What we make</a><a href="#process">How it works</a><a href="#example">Example</a><a href="#scope">Scope</a><a class="nav-cta" href="#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">A first version, made useful</span>
+          <h1>From problem<br>to <em>prototype.</em></h1>
+          <p>Prototype Lab is a student-led concept for turning clearly scoped ideas into documented, testable first versions—then handing the work off so it can keep moving.</p>
+          <div class="button-row"><a class="btn btn-primary" href="#services">Explore the approach <span aria-hidden="true">&nbsp;↘</span></a><a class="btn btn-secondary" href="#process">See the process</a></div>
+          <div class="hero-note">Working concept • Northwest Kansas • Early portfolio stage</div>
+        </div>
+        <div class="blueprint" aria-label="Illustration of an idea being turned into a prototype">
+          <div class="bp-label">Sketch → build → learn</div><div class="bp-board"><span class="bp-chip one">Problem</span><span class="bp-chip two">Design</span><span class="bp-chip three">Test notes</span><span class="bp-chip four">Handoff</span><span class="bp-core">⌘</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head reveal"><div class="kicker">What Prototype Lab explores</div><h2>Small, clear starts for ideas that need a first version.</h2><p>The early focus is on manageable demonstrations that help someone see, test, and improve an idea before investing in a larger build.</p></div>
+        <div class="cards">
+          <article class="card reveal"><div class="card-icon">◇</div><h3>Digital demos</h3><p>Clickable website or dashboard concepts that show a workflow using sample or mock data.</p><span class="tag">Software concept</span></article>
+          <article class="card reveal"><div class="card-icon">▦</div><h3>Simple physical mockups</h3><p>Low-risk organizers, display fixtures, and noncritical fit models that make size and layout easier to judge.</p><span class="tag">Physical concept</span></article>
+          <article class="card reveal"><div class="card-icon">⌁</div><h3>Prototype documentation</h3><p>Requirements, version notes, parts lists, test results, known issues, and files that help another person continue.</p><span class="tag">Clear handoff</span></article>
+        </div>
+      </div>
+    </section>
+    <section class="section process" id="process">
+      <div class="wrap">
+        <div class="section-head reveal"><div class="kicker">A guided workflow</div><h2>Make the next step understandable.</h2><p>Each stage has a defined outcome. The project can pause at a review point if the idea, cost, or scope needs to change.</p></div>
+        <div class="steps">
+          <article class="step reveal"><h3>Discover</h3><p>Understand the user, the problem, intended use, budget, and what success should look like.</p></article>
+          <article class="step reveal"><h3>Design</h3><p>Sketch or model a proposed solution. Agree on the version and what will be tested.</p></article>
+          <article class="step reveal"><h3>Build & learn</h3><p>Create one first version and record what passed, failed, or still needs testing.</p></article>
+          <article class="step reveal"><h3>Hand off</h3><p>Organize the agreed files, notes, parts information, limits, and next steps.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="example">
+      <div class="wrap showcase">
+        <div class="demo-visual reveal"><span class="demo-label">Illustrative project concept</span></div>
+        <div class="reveal"><div class="kicker">Example concept</div><h2>Club equipment checkout kit</h2><p class="muted">A possible demo pairs a labeled tabletop organizer with a web mockup using dummy inventory. It is an example for showing the workflow—not a completed client project or a product ready for sale.</p>
+          <ul class="checklist"><li>Define five mock items and a simple checkout flow.</li><li>Check that labels are readable at arm’s length.</li><li>Ask an unfamiliar user to try the demo without help.</li><li>Document what worked and what should change next.</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="boundary" id="scope">
+      <div class="wrap boundary-grid">
+        <div><div class="kicker" style="color:var(--teal)">Clear scope matters</div><h2>Build responsibly.<br>Know the limits.</h2><p>The first stage focuses on supervised, low-risk demonstrations and portfolio projects. A prototype is a learning tool; it does not prove that a design is certified, safe for every use, or ready for production.</p></div>
+        <div class="boundary-list">
+          <div class="boundary-item"><strong>Early focus</strong>Mock data, tabletop demos, simple organizers, and noncritical fit checks.</div>
+          <div class="boundary-item"><strong>Not an early offer</strong>Medical or patient-use products, rescue or life-safety equipment, vehicles, or structural parts.</div>
+          <div class="boundary-item"><strong>Specialist work</strong>Hazardous fabrication, mains wiring, regulated work, and licensed sign-offs need qualified adults or providers.</div>
+          <div class="boundary-item"><strong>Before paid work</strong>Confirm the legal seller, adult signer if needed, agreements, insurance, taxes, and safe production plan.</div>
+        </div>
+      </div>
+    </section>
+    <section class="contact" id="contact">
+      <div class="wrap contact-box reveal">
+        <div><div class="kicker">Have a problem worth exploring?</div><h2>Start with the question.</h2><p>Prototype Lab is currently in its early portfolio and validation stage. Add a real contact email before sharing this page publicly. The website works offline; the contact button will open an email draft after you update the setting in the file.</p><div class="contact-note">No information is sent or stored by this page.</div></div>
+        <a class="btn btn-dark" id="contactLink" href="#contact">Prepare an email <span aria-hidden="true">&nbsp;↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-row"><div><strong style="color:white">PROTOTYPE LAB</strong><br>From problem to first prototype.</div><div class="disclaimer">Working project name and proposed student-led concept. Not represented as a registered engineering firm. Early examples are demonstrations only and are not offers for safety-critical or regulated products.</div><div>© <span id="year"></span> Prototype Lab</div></div>
+  </footer>
+  <script>
+    // Before sharing, replace this with a real business contact email.
+    // Example: const CONTACT_EMAIL = "hello@yourdomain.com";
+    const CONTACT_EMAIL = "";
+    const menuButton = document.getElementById("menuButton");
+    const navLinks = document.getElementById("navLinks");
+    menuButton.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(open));
+    });
+    navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      navLinks.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false");
+    }));
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const contactLink = document.getElementById("contactLink");
+    contactLink.addEventListener("click", event => {
+      if (!CONTACT_EMAIL) {
+        event.preventDefault();
+        alert("To enable this button, open index.html in Visual Studio Code and set CONTACT_EMAIL near the bottom of the file.");
+        return;
+      }
+      const subject = encodeURIComponent("Prototype Lab project question");
+      const body = encodeURIComponent("Hi Prototype Lab,\n\nI would like to talk about this problem or idea:\n\nWhat I hope a first version could do:\n\nMy timing or budget range (optional):\n\nThank you!");
+      contactLink.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    });
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
